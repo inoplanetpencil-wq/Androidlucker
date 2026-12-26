@@ -29,6 +29,7 @@ public class LockerService extends Service {
     public void onCreate() {
         super.onCreate();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        startForegroundNotification();
         showOverlay();
     }
 
@@ -41,11 +42,12 @@ public class LockerService extends Service {
             Build.VERSION.SDK_INT >= 26
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE);
 
         params.gravity = Gravity.CENTER;
+        params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+
         overlay = LayoutInflater.from(this).inflate(R.layout.activity_main, null);
 
         final EditText input = overlay.findViewById(R.id.passwordInput);
@@ -64,7 +66,6 @@ public class LockerService extends Service {
         });
 
         wm.addView(overlay, params);
-        startForegroundNotification();
     }
 
     private void hideOverlay() {
@@ -83,8 +84,14 @@ public class LockerService extends Service {
             nm.createNotificationChannel(ch);
         }
         Notification n = (Build.VERSION.SDK_INT >= 26)
-            ? new Notification.Builder(this, channelId).setContentTitle("Locker").setSmallIcon(android.R.drawable.ic_lock_lock).build()
-            : new Notification.Builder(this).setContentTitle("Locker").setSmallIcon(android.R.drawable.ic_lock_lock).build();
+            ? new Notification.Builder(this, channelId)
+                .setContentTitle("Locker")
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .build()
+            : new Notification.Builder(this)
+                .setContentTitle("Locker")
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .build();
         startForeground(1, n);
     }
 
