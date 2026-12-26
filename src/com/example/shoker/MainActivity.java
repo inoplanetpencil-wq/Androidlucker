@@ -1,16 +1,18 @@
 package com.example.shoker;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import java.security.MessageDigest;
 
-public class MainActivity extends Activity {
+public class LockerActivity extends Activity {
 
-    // SHA-256 от строки "7645".
     private static final String PASSWORD_HASH =
         "78c8822eccc9574e7390b56f3344b5be8f0de0dfb12bd2c9b6df36fb7375f12a";
 
@@ -22,6 +24,18 @@ public class MainActivity extends Activity {
             WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+
+        if (!Settings.canDrawOverlays(this)) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getPackageName())));
+            return;
+        }
+
+        startService(new Intent(this, LockerService.class));
 
         setContentView(R.layout.activity_main);
 
@@ -32,6 +46,7 @@ public class MainActivity extends Activity {
         button.setOnClickListener(v -> {
             String entered = input.getText().toString();
             if (sha256(entered).equals(PASSWORD_HASH)) {
+                stopService(new Intent(this, LockerService.class));
                 finishAndRemoveTask();
             } else {
                 error.setText("Неверный пароль");
@@ -42,7 +57,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Блокируем "назад" — окно не закрыть без пароля.
+        // Блокируем "назад".
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Возвращаем локер на передний план, если пользователь пытается уйти.
+        if (Settings.canDrawOverlays(this)) {
+            startService(new Intent(this, LockerService.class));
+        }
     }
 
     private static String sha256(String value) {
