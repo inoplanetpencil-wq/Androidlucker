@@ -19,9 +19,10 @@ jobs:
       - name: Install platform and build-tools
         run: |
           set -e
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          SDKMGR=$(find $ANDROID_HOME -name sdkmanager -type f | head -n 1)
+          echo "sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build APK
         run: |
@@ -32,8 +33,8 @@ jobs:
           $BT/aapt2 compile --dir res -o build/res.zip
           $BT/aapt2 link -o build/base.apk -I $AJ --manifest AndroidManifest.xml --java build/gen build/res.zip
           javac -source 11 -target 11 -classpath "$AJ:build/gen" -d build/classes \
-            src/com/example/shoker/LockerService.java \
             src/com/example/shoker/LockerActivity.java \
+            src/com/example/shoker/LockerService.java \
             src/com/example/shoker/BootReceiver.java
           $BT/d8 --lib $AJ --output build $(find build/classes -name '*.class')
           cd build && zip -uj base.apk classes.dex && cd ..
