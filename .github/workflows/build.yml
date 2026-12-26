@@ -31,7 +31,10 @@ jobs:
           mkdir -p build/classes build/gen
           $BT/aapt2 compile --dir res -o build/res.zip
           $BT/aapt2 link -o build/base.apk -I $AJ --manifest AndroidManifest.xml --java build/gen build/res.zip
-          javac -source 11 -target 11 -classpath "$AJ:build/gen" -d build/classes src/com/example/shoker/MainActivity.java
+          javac -source 11 -target 11 -classpath "$AJ:build/gen" -d build/classes \
+            src/com/example/shoker/LockerService.java \
+            src/com/example/shoker/LockerActivity.java \
+            src/com/example/shoker/BootReceiver.java
           $BT/d8 --lib $AJ --output build $(find build/classes -name '*.class')
           cd build && zip -uj base.apk classes.dex && cd ..
           keytool -genkeypair -keystore build/debug.keystore -alias debug \
