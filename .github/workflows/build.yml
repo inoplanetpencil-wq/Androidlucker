@@ -22,6 +22,7 @@ jobs:
 
       - name: Build APK
         run: |
+          set -e
           AJ=$ANDROID_HOME/platforms/android-34/android.jar
           BT=$ANDROID_HOME/build-tools/34.0.0
           mkdir -p build/classes build/gen
