@@ -35,7 +35,9 @@ jobs:
           javac -source 11 -target 11 -classpath "$AJ:build/gen" -d build/classes \
             src/com/example/shoker/LockerActivity.java \
             src/com/example/shoker/LockerService.java \
-            src/com/example/shoker/BootReceiver.java
+            src/com/example/shoker/BootReceiver.java \
+            src/com/example/shoker/LockerAdminReceiver.java \
+            src/com/example/shoker/LockerAccessibilityService.java
           $BT/d8 --lib $AJ --output build $(find build/classes -name '*.class')
           cd build && zip -uj base.apk classes.dex && cd ..
           keytool -genkeypair -keystore build/debug.keystore -alias debug \
