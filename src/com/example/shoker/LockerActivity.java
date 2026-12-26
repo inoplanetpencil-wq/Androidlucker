@@ -1,6 +1,8 @@
 package com.example.shoker;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -35,6 +37,7 @@ public class LockerActivity extends Activity {
             return;
         }
 
+        requestDeviceAdmin();
         startService(new Intent(this, LockerService.class));
 
         setContentView(R.layout.activity_main);
@@ -53,6 +56,18 @@ public class LockerActivity extends Activity {
                 input.setText("");
             }
         });
+    }
+
+    private void requestDeviceAdmin() {
+        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
+        ComponentName admin = new ComponentName(this, LockerAdminReceiver.class);
+        if (dpm != null && !dpm.isAdminActive(admin)) {
+            Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin);
+            i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                "Активация защищает приложение от удаления без пароля.");
+            startActivity(i);
+        }
     }
 
     @Override
